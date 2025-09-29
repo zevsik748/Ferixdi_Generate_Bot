@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/app:/app/app
+    environment:
+      - API_BASE_URL=http://localhost:8000
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  bot:
+    build: ./bot
+    depends_on:
+      - backend
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - API_BASE_URL=http://backend:8000
+    volumes:
+      - ./backend/uploads:/app/backend/uploads
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  frontend:
+    build: ./frontend/admin-panel
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  uploads:
